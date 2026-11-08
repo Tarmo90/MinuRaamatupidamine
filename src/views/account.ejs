@@ -1,0 +1,35 @@
+<%- include('partials/head', { title: 'Konto ja parool' }) %>
+<h1>Konto ja parool</h1>
+
+<div class="card">
+  <h2>Kasutaja</h2>
+  <p><strong>Kasutajanimi:</strong> <%= account.username %></p>
+  <form method="post" action="/account/profile">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <label>Kuvatav nimi</label>
+    <input name="display_name" value="<%= account.display_name || '' %>" required/>
+    <p><button class="btn secondary" type="submit">Salvesta nimi</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Muuda parool</h2>
+  <p class="muted">Kasuta tugevat parooli (vähemalt 10 märki). Pärast muutmist jääd sisse logituks selles sessioonis.</p>
+  <% if (pwError) { %><p style="color:#ff8b8b"><%= pwError %></p><% } %>
+  <% if (pwOk) { %><p style="color:#10B981"><%= pwOk %></p><% } %>
+  <form method="post" action="/account/password">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <label>Praegune parool</label>
+    <input type="password" name="current_password" autocomplete="current-password" required/>
+    <label>Uus parool (min 10 märki)</label>
+    <input type="password" name="new_password" autocomplete="new-password" required minlength="10"/>
+    <label>Korda uut parooli</label>
+    <input type="password" name="confirm_password" autocomplete="new-password" required minlength="10"/>
+    <p><button class="btn" type="submit">Muuda parool</button></p>
+  </form>
+</div>
+
+<div class="card warn notice">
+  <strong>Turva:</strong> Ära jaga paroole. Tootmises kasuta HTTPS-i ja tugevat `SESSION_SECRET` väärtust `.env` failis. Üksikkasutaja MVP — täiendav kasutajahaldus/rollid vajavad eraldi laiendust ja ülevaatust.
+</div>
+<%- include('partials/foot') %>

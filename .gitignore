@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/*.sqlite
+data/*.sqlite-*
+uploads/*
+!uploads/.gitkeep
+backups/
+logs/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+<%- include('partials/head', { title: 'Majandusaasta aruande ettevalmistus' }) %>
+<h1>Majandusaasta aruande ettevalmistus (demo)</h1>
+<div class="card notice warn"><strong>Oluline:</strong> See leht on ainult ettevalmistuse/checklisti demo. Eesti majandusaasta aruande vormingud, esitamine ja nõuded sõltuvad ettevõtte olukorrast ja kehtivatest õigusaktidest. Enne esitamist kontrolli raamatupidaja/juristiga.</div>
+<div class="grid">
+  <div class="card"><h2>Koond (demo, seisuga <%= upTo %>)</h2>
+    <table><tr><td>Tulu</td><td><%= eur(Math.round(income)) %> €</td></tr><tr><td>Kulud</td><td><%= eur(Math.round(expenses)) %> €</td></tr><tr><th>Tulemus</th><th><%= eur(Math.round(profit)) %> €</th></tr></table>
+  </div>
+  <div class="card"><h2>Kontrollnimekiri</h2>
+    <ul>
+      <li>Kontrolli, et kõik arved/tehingud on sisestatud ja dokumendid lisatud.</li>
+      <li>Kontrolli panga/kassa saldosid väljavõtetega.</li>
+      <li>Kontrolli nõuete ja kohustuste jääke.</li>
+      <li>Veendu, et žurnaalikirjendid on tasakaalus ja loogilised.</li>
+      <li>Koosta bilanss ja kasumiaruanne (valideeri spetsialistiga).</li>
+      <li>Valmista ette asjakohane majandusaasta aruanne ja lisad vastavalt nõuetele.</li>
+      <li>Enne pärisesitamist: juriidiline/raamatupidamislik ja turvalisuse ülevaatus.</li>
+    </ul>
+  </div>
+</div>
+<%- include('partials/foot') %>

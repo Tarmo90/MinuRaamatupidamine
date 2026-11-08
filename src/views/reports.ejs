@@ -1,0 +1,38 @@
+<%- include('partials/head', { title: 'Aruanded' }) %>
+<h1>Bilanss ja kasumiaruanne (demo)</h1>
+<div class="card">
+  <form method="get" action="/reports" class="row" style="align-items:end">
+    <div><label>Bilanss seisuga (asOf)</label><input name="asOf" type="date" value="<%= asOf %>"/></div>
+    <div><label>Kasumiaruanne alates</label><input name="from" type="date" value="<%= from %>"/></div>
+    <div><label>Kasumiaruanne kuni</label><input name="to" type="date" value="<%= to %>"/></div>
+    <div><button class="btn" type="submit">Arvuta</button>
+      <a class="btn secondary" href="/reports/export.csv?asOf=<%= asOf %>&from=<%= from %>&to=<%= to %>" style="margin-left:6px;text-decoration:none;display:inline-block">Ekspordi CSV</a>
+      <button type="button" class="btn secondary" onclick="window.print()" style="margin-left:6px">Prindi</button>
+    </div>
+  </form>
+  <p class="muted">Lihtsustatud demo-aruanne. Bilanss = kumulatiivne seisuga kuupäeval; kasumiaruanne = valitud periood. Kontojaotus ja esitus ei ole ametlik aruandlusvorm; valideeri raamatupidajaga.</p>
+</div>
+<div class="grid">
+  <div class="card"><h2>Kasumiaruanne (periood <%= from %> – <%= to %>)</h2>
+    <table>
+      <tr><td>Müügitulu</td><td><%= eur(Math.round(income)) %> €</td></tr>
+      <tr><td>Kulud</td><td><%= eur(Math.round(expenses)) %> €</td></tr>
+      <tr><th>Tulemus</th><th><%= eur(Math.round(profit)) %> €</th></tr>
+    </table>
+  </div>
+  <div class="card"><h2>Bilanss (seisuga <%= asOf %>, demo)</h2>
+    <table>
+      <tr><td>Varad</td><td><%= eur(Math.round(assets)) %> €</td></tr>
+      <tr><td>Kohustised</td><td><%= eur(Math.round(liabilities)) %> €</td></tr>
+      <tr><td>Omakapital (kontod)</td><td><%= eur(Math.round(equity)) %> €</td></tr>
+      <tr><td>Perioodi tulemus (kuvatud omakapitalis, demo)</td><td><%= eur(Math.round(profit)) %> €</td></tr>
+      <tr><th>Kohustised + omakapital (sh tulemus)</th><th><%= eur(Math.round(liabilities + equityWithResult)) %> €</th></tr>
+    </table>
+    <p class="muted">Märkus: demo lihtsustab omakapitali/tulemijaotust. Ametlikus aruandluses tehakse perioodi sulgemine ja jaotus vastavalt reeglitele — kontrolli raamatupidajaga.</p>
+  </div>
+</div>
+<div class="card"><h2>Kontode saldod (kumulatiivne, seisuga <%= asOf %>)</h2>
+<table><thead><tr><th>Kood</th><th>Konto</th><th>Tüüp</th><th>Deebet</th><th>Kreedit</th></tr></thead><tbody>
+<% bs.forEach(b=>{ %><tr><td><%= b.code %></td><td><%= b.name %></td><td><%= b.type %></td><td><%= eur(b.debit_cents) %></td><td><%= eur(b.credit_cents) %></td></tr><% }) %>
+</tbody></table></div>
+<%- include('partials/foot') %>

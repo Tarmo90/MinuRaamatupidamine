@@ -1,0 +1,16 @@
+<%- include('partials/head', { title: 'Dokumendid' }) %>
+<h1>Dokumentide säilitamine (demo)</h1>
+<div class="card"><h2>Laadi dokument</h2>
+<form method="post" action="/documents" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="<%= csrfToken %>"/><div class="row">
+<div><label>Fail (max 10 MB)</label><input name="file" type="file" required/></div>
+<div><label>Seose tüüp</label><select name="ref_type"><option value="">—</option><option value="sales_invoice">Müügiarve</option><option value="purchase_invoice">Ostuarve</option><option value="cash_bank">Pank/kassa</option></select></div>
+<div><label>Seose ID</label><input name="ref_id" type="number"/></div>
+<div><label>Märkus</label><input name="note"/></div>
+</div><p><button class="btn" type="submit">Laadi üles</button></p></form>
+<p class="muted">Failid salvestatakse lokaalsesse privaatsesse kausta <code>uploads/</code>. Tootmises vaja ligipääsukontrolli, varundust ja säilituspoliitikat.</p></div>
+<div class="card"><h2>Dokumendid</h2>
+<table><thead><tr><th>Nimi</th><th>Suurus</th><th>Seos</th><th>Lisatud</th><th></th></tr></thead><tbody>
+<% docs.forEach(d=>{ %><tr><td><%= d.original_name %></td><td><%= Math.round((d.size_bytes||0)/1024) %> KB</td><td><%= d.ref_type? d.ref_type+' #'+d.ref_id : '' %> <span class="muted"><%= d.note||'' %></span></td><td><%= d.uploaded_at %></td><td><a class="btn secondary" href="/documents/<%= d.id %>/download">Laadi alla</a></td></tr><% }) %>
+<% if(!docs.length){ %><tr><td colspan="5" class="muted">Dokumente pole.</td></tr><% } %>
+</tbody></table></div>
+<%- include('partials/foot') %>

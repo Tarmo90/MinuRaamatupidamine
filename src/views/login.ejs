@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="et"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Sisselogimine — <%= appName %></title><link rel="stylesheet" href="/public/style.css"/></head>
+<body><div class="login"><div class="card">
+<h1><%= appName %></h1>
+<p class="muted">Privaatne demo/prototüüp. Mitte pärisandmed.</p>
+<% if (error) { %><div class="notice warn"><%= error %></div><% } %>
+<form method="post" action="/login"><input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+  <label>Kasutajanimi</label><input name="username" autocomplete="username" required />
+  <label>Parool</label><input name="password" type="password" autocomplete="current-password" required />
+  <p><button class="btn" type="submit">Logi sisse</button></p>
+</form>
+</div></div></body></html>

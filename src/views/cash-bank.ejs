@@ -1,0 +1,119 @@
+<%- include('partials/head', { title: 'Pank ja kassa' }) %>
+<h1>Pank ja kassa</h1>
+
+<div class="card">
+  <h2>Lisa tehing (demo)</h2>
+  <form method="post" action="/cash-bank">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <div class="row">
+      <div><label>Kuupäev</label><input name="tx_date" type="date"/></div>
+      <div><label>Konto</label><select name="account_code"><option value="1000">1000 Arvelduskonto</option><option value="1001">1001 Kassa</option></select></div>
+      <div><label>Suund</label><select name="direction"><option value="in">Sisse (laekumine)</option><option value="out">Välja (makse)</option></select></div>
+      <div><label>Summa (€)</label><input name="amount" type="number" step="0.01" required/></div>
+    </div>
+    <div class="row">
+      <div><label>Seotud arve (valikuline)</label><select name="ref_id"><option value="">—</option>
+        <optgroup label="Müügiarved (laekumine)">
+          <% sales.forEach(s=>{ %><option value="sales_invoice:<%= s.id %>"><%= s.number %> (<%= eur(s.subtotal_cents) %> €)</option><% }) %>
+        </optgroup>
+        <optgroup label="Ostuarved (väljamakse)">
+          <% purchases.forEach(p=>{ %><option value="purchase_invoice:<%= p.id %>"><%= p.number||p.id %> (<%= eur(p.total_cents) %> €)</option><% }) %>
+        </optgroup>
+      </select></div>
+      <div><label>Selgitus</label><input name="description"/></div>
+    </div>
+    <p class="muted">Demo-loogika: müügiarvega laekumine tasaarveldab nõude (1200) ja uuendab staatust; ostuarvega makse tasaarveldab kohustuse (2000) ja uuendab staatust. Muud juhtumid lihtsustatud.</p>
+    <p><button class="btn" type="submit">Salvesta ja loo kirjend</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Impordi panga väljavõte (CSV, demo)</h2>
+  <form method="post" action="/import/bank-csv" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <div class="row">
+      <div><label>CSV fail</label><input type="file" name="file" accept=".csv,text/csv" required/></div>
+      <div><label>Konto</label><select name="account_code"><option value="1000">1000 Arvelduskonto</option><option value="1001">1001 Kassa</option></select></div>
+      <div style="align-self:end"><label><input type="checkbox" name="auto_post" value="1" checked/> Loo ka žurnaalkirjendid (demo)</label></div>
+      <div style="align-self:end"><button class="btn secondary" type="submit">Impordi</button></div>
+    </div>
+  </form>
+  <p class="muted">Tuvastab eraldaja (; , tab) ja veerud (kuupäev, summa või deebet/kreedit, selgitus). Toetab dd.mm.yyyy. Duplikaadid jäetakse vahele.</p>
+  <% if (typeof bankError !== 'undefined' && bankError) { %><p style="color:#ff8b8b"><%= bankError %></p><% } %>
+  <% if (typeof bankResult !== 'undefined' && bankResult) { %>
+    <p>Töödeldud ridu: <strong><%= bankResult.total %></strong>, imporditud: <strong><%= bankResult.imported %></strong>, duplikaate: <%= bankResult.duplicates %>, kirjendeid loodud: <%= bankResult.posted %> (eraldaja: <code><%= bankResult.delimiter === '\t' ? 'TAB' : bankResult.delimiter %></code>).</p>
+    <% if (bankResult.errors && bankResult.errors.length) { %><details><summary>Hoiatused/vead (<%= bankResult.errors.length %>)</summary><ul><% bankResult.errors.slice(0,30).forEach(e=>{ %><li><%= e %></li><% }) %></ul></details><% } %>
+  <% } %>
+</div>
+
+<% if (typeof suggestions !== 'undefined' && suggestions && suggestions.length) { %>
+<div class="card">
+  <h2>Sobitamise soovitused (demo)</h2>
+  <p class="muted">Sidumata tehingud, mille summa kattub avatud arvega. Kinnitamisel seotakse tehing arvega, žurnaalkirje korrigeeritakse ja arve staatus uueneb.</p>
+  <table>
+    <thead><tr><th>Tehing</th><th>Summa</th><th>Võimalik vaste</th><th></th></tr></thead>
+    <tbody>
+      <% suggestions.forEach(s => { %>
+      <tr>
+        <td>#<%= s.tx.id %> <%= s.tx.tx_date %> — <%= s.tx.description||'' %></td>
+        <td><%= eur(s.tx.amount_cents) %> € (<%= s.tx.direction==='in'?'sisse':'välja' %>)</td>
+        <td>
+          <form method="post" action="/cash-bank/<%= s.tx.id %>/match" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+            <select name="ref" style="width:auto;min-width:220px"><% s.matches.forEach(m => { %><option value="<%= s.ref_type %>:<%= m.id %>"><%= m.number||m.id %> (<%= eur(m.subtotal_cents || m.total_cents) %> €)</option><% }) %></select>
+            <button class="btn secondary" type="submit" style="padding:6px 10px">Kinnita sobitus</button>
+          </form>
+        </td>
+        <td></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<div class="card">
+  <h2>Tehingud</h2>
+  <form method="get" action="/cash-bank" class="row" style="margin-bottom:10px;align-items:end">
+    <div><label>Suund</label><select name="direction"><option value="">Kõik</option><option value="in" <%= filters&&filters.direction==='in'?'selected':'' %>>Sisse</option><option value="out" <%= filters&&filters.direction==='out'?'selected':'' %>>Välja</option></select></div>
+    <div><label>Seos</label><select name="ref_type"><option value="">Kõik</option><option value="sales_invoice" <%= filters&&filters.ref_type==='sales_invoice'?'selected':'' %>>Müügiarve</option><option value="purchase_invoice" <%= filters&&filters.ref_type==='purchase_invoice'?'selected':'' %>>Ostuarve</option></select></div>
+    <div><label>Alates</label><input type="date" name="from" value="<%= (filters&&filters.from)||'' %>"/></div>
+    <div><label>Kuni</label><input type="date" name="to" value="<%= (filters&&filters.to)||'' %>"/></div>
+    <div><button class="btn secondary" type="submit">Filtreeri</button> <a href="/cash-bank" class="muted" style="margin-left:8px">Tühjenda</a></div>
+  </form>
+  <table>
+    <thead><tr><th>Kuupäev</th><th>Konto</th><th>Suund</th><th>Summa</th><th>Selgitus</th><th>Seos / sobitamine</th></tr></thead>
+    <tbody>
+      <% rows.forEach(r=>{ %>
+      <tr>
+        <td><%= r.tx_date %></td>
+        <td><%= r.account_code %></td>
+        <td><%= r.direction==='in'?'Sisse':'Välja' %></td>
+        <td><%= eur(r.amount_cents) %> €</td>
+        <td><%= r.description||'' %></td>
+        <td>
+          <% if (r.ref_type) { %>
+            <div><%= r.ref_type === 'sales_invoice' ? 'Müügiarve' : (r.ref_type === 'purchase_invoice' ? 'Ostuarve' : r.ref_type) %> #<%= r.ref_id %></div>
+            <form method="post" action="/cash-bank/<%= r.id %>/unmatch" style="margin-top:4px" onsubmit="return confirm('Eemaldan seose ja korrigeerin žurnaali üldvormi (demo)?');">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+              <button class="btn secondary" type="submit" style="padding:4px 8px">Eemalda seos</button>
+            </form>
+          <% } else { %>
+            <form method="post" action="/cash-bank/<%= r.id %>/match" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+              <select name="ref" style="width:auto;min-width:200px"><option value="">Seo arvega…</option>
+                <% if (r.direction==='in') { sales.forEach(s=>{ %><option value="sales_invoice:<%= s.id %>"><%= s.number %> (<%= eur(s.subtotal_cents) %> €)</option><% }) } %>
+                <% if (r.direction==='out') { purchases.forEach(p=>{ %><option value="purchase_invoice:<%= p.id %>"><%= p.number||p.id %> (<%= eur(p.total_cents) %> €)</option><% }) } %>
+              </select>
+              <button class="btn secondary" type="submit" style="padding:4px 8px">Seo</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (!rows.length) { %><tr><td colspan="6" class="muted">Tehinguid pole.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/foot') %>

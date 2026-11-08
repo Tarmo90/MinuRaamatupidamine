@@ -1,0 +1,60 @@
+<%- include('partials/head', { title: 'Ühendused / Import' }) %>
+<h1>Ühendused ja import (Nutifix arvegeneraator)</h1>
+
+<div class="card">
+  <h2>Nutifix arvegeneraatori kaust</h2>
+  <p class="muted">Seo MinuRaamatupidamine oma arvegeneraatoriga. Import loeb faili <code>nutifix_arved_logi.csv</code>, loob/leiab kliendid ja müügiarved, väldib duplikaate (arve nr) ning lisab demo kahekordsed kirjendid. PDF-d kopeeritakse dokumentidesse, kui need on samas kaustas.</p>
+  <form method="post" action="/integrations"><input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <label>Arvegeneraatori kausta tee (töölaual “õige” kood)</label>
+    <input name="nutifix_arvegen_path" value="<%= arvegenPath || '' %>" placeholder="C:\Users\tarmo\Desktop\Nutifix arvegeneraator-...\Nutifix arvegeneraator\Nutifix arvegeneraator"/>
+    <p><button class="btn secondary" type="submit">Salvesta tee</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Impordi müügiarved CSV-st</h2>
+  <form method="post" action="/import/nutifix"><input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <label>Kaust (kasutab salvestatud teed, kui tühi)</label>
+    <input name="folder" value="<%= arvegenPath || '' %>"/>
+    <p><button class="btn" type="submit">Impordi nutifix_arved_logi.csv</button></p>
+  </form>
+  <% if (error) { %><div class="notice warn"><strong>Viga:</strong> <%= error %></div><% } %>
+  <% if (result) { %>
+    <div class="notice"><strong>Import tehtud.</strong> Kokku ridu: <%= result.total %>, imporditud: <%= result.imported %>, duplikaadid: <%= result.duplicates %>, vigu: <%= result.errors.length %>.</div>
+    <% if (result.errors.length) { %><ul><% result.errors.forEach(e=>{ %><li><%= e %></li><% }) %></ul><% } %>
+    <% if (result.details && result.details.length) { %><table><thead><tr><th>Arve nr</th><th>Staatus</th></tr></thead><tbody><% result.details.slice(0,50).forEach(d=>{ %><tr><td><%= d.number %></td><td><%= d.status %></td></tr><% }) %></tbody></table><% if(result.details.length>50){ %><p class="muted">Näidatud 50 esimest.</p><% } %><% } %>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2>Varundus ja eksport</h2>
+  <p class="muted">Laadi alla varukoopia või andmed CSV-na. Soovitatav teha varukoopiaid regulaarselt (eriti enne suuremaid muudatusi). SQLite varukoopia sisaldab kõiki andmeid; hoia seda privaatselt.</p>
+  <p>
+    <a class="btn secondary" href="/export/db" style="text-decoration:none;display:inline-block">Laadi alla andmebaasi varukoopia (.sqlite)</a>
+  </p>
+  <p>
+    <a class="btn secondary" href="/export/sales.csv" style="text-decoration:none;display:inline-block;margin-right:6px">Müügiarved CSV</a>
+    <a class="btn secondary" href="/export/purchases.csv" style="text-decoration:none;display:inline-block;margin-right:6px">Ostuarved CSV</a>
+    <a class="btn secondary" href="/export/cash-bank.csv" style="text-decoration:none;display:inline-block;margin-right:6px">Pank/kassa CSV</a>
+    <a class="btn secondary" href="/export/journal.csv" style="text-decoration:none;display:inline-block">Žurnaal CSV</a>
+  </p>
+  <p class="muted">Aruannete CSV: vaata lehte <a href="/reports">Aruanded</a> → “Ekspordi CSV”.</p>
+</div>
+
+<div class="card">
+  <h2>Varukoopia taastamine (juhis)</h2>
+  <ol>
+    <li><strong>Peata rakendus</strong> (sulge Node protsess / `node src/server.js`). Ära taasta faili ajal, mil rakendus töötab — <code>sql.js</code> hoiab andmebaasi mälus ja võib muudatused üle kirjutada.</li>
+    <li>Leia varukoopia fail (nt <code>minuraamatupidamine-backup-YYYY-MM-DD.sqlite</code>), mille allalaadimisel said “Varundus ja eksport” alt.</li>
+    <li>Tee praegusest failist enne asendamist eraldi koopia: <code>D:\programmid\MinuRaamatupidamine\data\minuraamatupidamine.sqlite</code>.</li>
+    <li>Asenda <code>data\minuraamatupidamine.sqlite</code> valitud varukoopia sisuga (failinimi peab jääma samaks või kopeeri varukoopia selle nimega üle).</li>
+    <li>Käivita rakendus uuesti ja kontrolli: sisselogimine, müügi/ostuarved, žurnaal, aruanded, dokumendid.</li>
+  </ol>
+  <p class="muted warn notice" style="margin-top:8px">Taastamine asendab praegused andmed varukoopia seisuga. Päriskeskkonnas testi taastamist regulaarselt eraldi koopial.</p>
+</div>
+
+<div class="card warn notice">
+  <strong>Enne päriskasutust:</strong> import on MVP/demo. Kontrolli imporditud andmed, summad, kuupäevad ja kahekordsed kirjendid. Arvegeneraatori ja raamatupidamise reeglid võivad erineda — vaja ülevaatust (sh KMKR/Eesti nõuded).
+</div>
+
+<%- include('partials/foot') %>

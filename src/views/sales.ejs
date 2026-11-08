@@ -1,0 +1,77 @@
+<%- include('partials/head', { title: 'Müügiarved' }) %>
+<h1>Müügiarved</h1>
+
+<div class="card">
+  <h2>Lisa müügiarve (demo)</h2>
+  <form method="post" action="/contacts" style="margin-bottom:12px">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <input type="hidden" name="type" value="customer"/>
+    <div class="row">
+      <div><label>Uus klient (valikuline)</label><input name="name" placeholder="Kliendi nimi"/></div>
+      <div><label>Reg.kood</label><input name="reg_code"/></div>
+      <div style="align-self:end"><button class="btn secondary" type="submit">Lisa klient</button></div>
+    </div>
+  </form>
+  <form method="post" action="/sales">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+    <div class="row">
+      <div><label>Arve nr</label><input name="number" placeholder="nt M-1001"/></div>
+      <div><label>Klient</label><select name="contact_id"><option value="">—</option><% customers.forEach(c=>{ %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select></div>
+      <div><label>Kuupäev</label><input name="issue_date" type="date"/></div>
+      <div><label>Tähtaeg</label><input name="due_date" type="date"/></div>
+    </div>
+    <div class="row">
+      <div><label>Kirjeldus</label><input name="description" placeholder="Teenuse kirjeldus"/></div>
+      <div><label>Rea kirjeldus</label><input name="line_desc"/></div>
+      <div><label>Kogus</label><input name="qty" type="number" step="0.01" value="1"/></div>
+      <div><label>Ühiku hind (€)</label><input name="unit_price" type="number" step="0.01" value="0"/></div>
+    </div>
+    <p><button class="btn" type="submit">Salvesta arve ja loo kirjend (demo)</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Arved</h2>
+  <form method="get" action="/sales" class="row" style="margin-bottom:10px;align-items:end">
+    <div><label>Otsing (nr/klient)</label><input name="q" value="<%= (filters&&filters.q)||'' %>"/></div>
+    <div><label>Staatus</label><select name="status"><option value="">Kõik</option><option value="sent" <%= filters&&filters.status==='sent'?'selected':'' %>>Saadetud/maksmata</option><option value="partial" <%= filters&&filters.status==='partial'?'selected':'' %>>Osaliselt tasutud</option><option value="paid" <%= filters&&filters.status==='paid'?'selected':'' %>>Tasutud</option><option value="draft" <%= filters&&filters.status==='draft'?'selected':'' %>>Mustand</option><option value="cancelled" <%= filters&&filters.status==='cancelled'?'selected':'' %>>Tühistatud</option></select></div>
+    <div><label>Alates</label><input type="date" name="from" value="<%= (filters&&filters.from)||'' %>"/></div>
+    <div><label>Kuni</label><input type="date" name="to" value="<%= (filters&&filters.to)||'' %>"/></div>
+    <div><button class="btn secondary" type="submit">Filtreeri</button> <a href="/sales" class="muted" style="margin-left:8px">Tühjenda</a></div>
+  </form>
+  <table>
+    <thead><tr><th>Nr</th><th>Klient</th><th>Kuupäev</th><th>Summa</th><th>Staatus</th><th>Tegevus</th></tr></thead>
+    <tbody>
+      <% rows.forEach(r=>{ %>
+      <tr>
+        <td><%= r.number %></td>
+        <td><%= r.contact_name||'—' %></td>
+        <td><%= r.issue_date %></td>
+        <td><%= eur(r.subtotal_cents) %> €</td>
+        <td><%= r.status==='paid'?'Tasutud':(r.status==='partial'?'Osaliselt tasutud':(r.status==='sent'?'Saadetud/maksmata':(r.status==='cancelled'?'Tühistatud':r.status))) %></td>
+        <td>
+          <% if (r.status !== 'paid' && r.status !== 'cancelled') { %>
+          <form method="post" action="/sales/<%= r.id %>/payment" style="display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin-bottom:4px">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+            <input type="date" name="tx_date" value="<%= today %>" style="width:auto;min-width:130px"/>
+            <select name="account_code" style="width:auto"><option value="1000">1000 Pank</option><option value="1001">1001 Kassa</option></select>
+            <button class="btn secondary" type="submit" style="padding:6px 10px">Registreeri laekumine</button>
+          </form>
+          <% } %>
+          <% if (!r.paid_cents && r.status !== 'cancelled' && r.status !== 'paid' && r.status !== 'partial') { %>
+          <form method="post" action="/sales/<%= r.id %>/cancel" onsubmit="return confirm('Tühistan arve? Luuakse storno-kirjend (demo).');" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+            <button class="btn secondary" type="submit" style="padding:6px 10px">Tühista arve</button>
+          </form>
+          <% } %>
+          <% if (r.status === 'cancelled') { %><span class="muted">Storno tehtud</span><% } %>
+          <% if (r.status === 'paid') { %><span class="muted">—</span><% } %>
+        </td>
+      </tr>
+      <% }) %>
+      <% if (!rows.length) { %><tr><td colspan="6" class="muted">Arveid pole.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/foot') %>

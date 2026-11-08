@@ -1,0 +1,19 @@
+    </div>
+<% if (user) { %>
+  </main>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('menuToggle');
+  var sb=document.getElementById('sidebar');
+  if(btn && sb){
+    btn.addEventListener('click', function(){
+      sb.classList.toggle('collapsed');
+      document.querySelector('.app-shell')?.classList.toggle('sidebar-collapsed');
+    });
+  }
+})();
+</script>
+<% } %>
+</body>
+</html>

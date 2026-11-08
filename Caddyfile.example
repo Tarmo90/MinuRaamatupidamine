@@ -1,0 +1,22 @@
+# Näidis: Caddy reverse proxy (HTTPS). Kohanda domeen ja teed.
+# Caddy hangib vaikimisi Let's Encrypt sertifikaadi, kui domeen on avalikult kättesaadav.
+# Privaatvõrgus kasuta `tls internal` või oma sertifikaati.
+
+arve.naitedomeen.ee {
+  encode gzip
+  reverse_proxy 127.0.0.1:3000
+
+  header {
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "SAMEORIGIN"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+
+  # Valikuline: piirangud/logid vastavalt vajadusele
+}
+
+# Kohalik/test (ilma avaliku domeenita):
+# :443 {
+#   tls internal
+#   reverse_proxy 127.0.0.1:3000
+# }

@@ -1,0 +1,12 @@
+<%- include('partials/head', { title: 'Töölaud' }) %>
+<h1>Töölaud</h1>
+<div class="grid">
+  <div class="card"><h2>Müügiarved</h2><div><%= sales.c %> tk</div><div class="muted">Summa: <%= eur(sales.s) %> €</div></div>
+  <div class="card"><h2>Ostuarved</h2><div><%= purchases.c %> tk</div><div class="muted">Summa: <%= eur(purchases.s) %> €</div></div>
+  <div class="card"><h2>Pank/kassa neto (demo)</h2><div><%= eur(cash.s) %> €</div></div>
+  <div class="card"><h2>Žurnaalkirjendid</h2><div><%= journals.c %> tk</div></div>
+</div>
+<div class="card">
+<p class="muted">Vali moodul ülamenüüst. Automaatsed kahekordsed kirjendid tekivad MVP-s põhisündmustest (arve, panga/kassa tehing). Kontrolli alati raamatupidaja/eksperdiga.</p>
+</div>
+<%- include('partials/foot') %>

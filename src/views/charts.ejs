@@ -1,0 +1,10 @@
+<%- include('partials/head', { title: 'Graafikud' }) %>
+<h1>Tulu ja kulu graafikud (demo)</h1>
+<div class="card"><p class="muted">Põhineb žurnaalikirjetel (lihtsustatud). Kinnita arvestusloogika enne päriskasutust.</p>
+<canvas id="chart" height="120"></canvas></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const data = <%- JSON.stringify(chartData) %>;
+new Chart(document.getElementById('chart'), { type:'bar', data:{ labels:data.map(d=>d.ym), datasets:[{label:'Tulu (€)', data:data.map(d=>d.income), backgroundColor:'#6ea8ff'},{label:'Kulu (€)', data:data.map(d=>d.expense), backgroundColor:'#ff8b8b'}]}, options:{responsive:true, plugins:{legend:{labels:{color:'#fff'}}}, scales:{x:{ticks:{color:'#c7d6ea'}}, y:{ticks:{color:'#c7d6ea'}}}}});
+</script>
+<%- include('partials/foot') %>

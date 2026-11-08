@@ -1,0 +1,20 @@
+<%- include('partials/head', { title: 'Žurnaal (kahekordne)' }) %>
+<h1>Üldžurnaal (kahekordne, demo)</h1>
+<div class="card"><p class="muted">Kirjendid luuakse automaatselt põhisündmustest. Iga kirje peab olema tasakaalus (deebet = kreedit). Kontrolli loogika raamatupidajaga.</p>
+<form method="get" action="/journal" class="row" style="margin-top:10px;align-items:end">
+  <div><label>Otsing (memo)</label><input name="q" value="<%= (filters&&filters.q)||'' %>"/></div>
+  <div><label>Alates</label><input type="date" name="from" value="<%= (filters&&filters.from)||'' %>"/></div>
+  <div><label>Kuni</label><input type="date" name="to" value="<%= (filters&&filters.to)||'' %>"/></div>
+  <div><button class="btn secondary" type="submit">Filtreeri</button> <a href="/journal" class="muted" style="margin-left:8px">Tühjenda</a></div>
+</form></div>
+<% rows.forEach(j=>{ const jlines = lines.filter(l=>l.journal_id===j.id); %>
+<div class="card">
+  <strong>#<%= j.id %> <%= j.entry_date %></strong> — <%= j.memo||'' %> <span class="muted">(<%= j.source_type||'käsitsi' %> <%= j.source_id||'' %>)</span>
+  <table style="margin-top:8px"><thead><tr><th>Konto</th><th>Nimi</th><th>Deebet</th><th>Kreedit</th></tr></thead><tbody>
+    <% jlines.forEach(l=>{ %><tr><td><%= l.account_code %></td><td><%= l.account_name||'' %></td><td><%= l.debit_cents? eur(l.debit_cents)+' €':'' %></td><td><%= l.credit_cents? eur(l.credit_cents)+' €':'' %></td></tr><% }) %>
+    <tr><th colspan="2">Kokku</th><th><%= eur(j.d) %> €</th><th><%= eur(j.c) %> €</th></tr>
+  </tbody></table>
+</div>
+<% }) %>
+<% if(!rows.length){ %><div class="card muted">Žurnaalkirjendeid pole.</div><% } %>
+<%- include('partials/foot') %>

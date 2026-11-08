@@ -1,0 +1,21 @@
+<%- include('partials/head', { title: 'Auditilogi' }) %>
+<h1>Auditilogi</h1>
+<div class="card">
+  <p class="muted">Tegevuste jälg (demo). Ei asenda ametlikku auditit; paroole/tundlikke saladusi ei logita.</p>
+  <form method="get" action="/audit-log" class="row" style="align-items:end;margin-bottom:10px">
+    <div><label>Tegevus sisaldab</label><input name="q" value="<%= (filters&&filters.q)||'' %>" placeholder="nt login, sales, export"/></div>
+    <div><label>Kasutaja</label><input name="user" value="<%= (filters&&filters.user)||'' %>"/></div>
+    <div><label>Alates</label><input type="date" name="from" value="<%= (filters&&filters.from)||'' %>"/></div>
+    <div><label>Kuni</label><input type="date" name="to" value="<%= (filters&&filters.to)||'' %>"/></div>
+    <div>
+      <button class="btn secondary" type="submit">Filtreeri</button>
+      <a class="btn secondary" href="/audit-log/export.csv?q=<%= encodeURIComponent((filters&&filters.q)||'') %>&user=<%= encodeURIComponent((filters&&filters.user)||'') %>&from=<%= (filters&&filters.from)||'' %>&to=<%= (filters&&filters.to)||'' %>" style="margin-left:6px;text-decoration:none;display:inline-block">Ekspordi CSV</a>
+      <a href="/audit-log" class="muted" style="margin-left:8px">Tühjenda</a>
+    </div>
+  </form>
+  <table><thead><tr><th>Aeg (ISO)</th><th>Kasutaja</th><th>IP</th><th>Tegevus</th><th>Detailid</th></tr></thead><tbody>
+  <% rows.forEach(r=>{ %><tr><td><%= r.ts %></td><td><%= r.user_name||'—' %></td><td><%= r.ip||'—' %></td><td><%= r.action %></td><td style="max-width:420px;word-break:break-word"><%= r.details||'' %></td></tr><% }) %>
+  <% if(!rows.length){ %><tr><td colspan="5" class="muted">Kirjeid pole.</td></tr><% } %>
+  </tbody></table>
+</div>
+<%- include('partials/foot') %>

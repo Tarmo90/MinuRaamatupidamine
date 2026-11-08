@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title><%= title ? title + ' — ' : '' %><%= appName %></title>
+  <link rel="stylesheet" href="/public/style.css"/>
+</head>
+<body>
+<% if (user) { %>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <a class="brand-link" href="/">
+        <img src="/public/logo.png" alt="<%= appName %>" class="brand-logo"/>
+      </a>
+    </div>
+    <nav class="side-nav">
+      <a href="/">🏠 Töölaud</a>
+      <a href="/sales">🧾 Müügiarved</a>
+      <a href="/purchases">📥 Ostuarved</a>
+      <a href="/cash-bank">🏦 Pank/kassa</a>
+      <a href="/journal">📚 Žurnaal</a>
+      <a href="/reports">📊 Aruanded</a>
+      <a href="/charts">📈 Graafikud</a>
+      <a href="/documents">📎 Dokumendid</a>
+      <a href="/annual-report">🗂️ Aastaaruanne</a>
+      <a href="/integrations">🔗 Ühendused / Import</a>
+      <a href="/audit-log">🛡️ Auditilogi</a>
+      <a href="/account">⚙️ Konto/Parool</a>
+    </nav>
+    <form method="post" action="/logout" class="sidebar-logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"/>
+      <button class="btn secondary" type="submit">Välju (<%= user.display_name %>)</button>
+    </form>
+  </aside>
+  <main class="main">
+    <div class="main-top">
+      <button class="btn secondary menu-toggle" id="menuToggle" type="button" aria-label="Peida/näita menüü">☰ Menüü</button>
+    </div>
+    <div class="wrap">
+      <div class="notice"><strong>Hoiatus:</strong> <%= notice %></div>
+      <% if (typeof usingDevSecret !== 'undefined' && usingDevSecret) { %><div class="notice warn"><strong>Turvahoiatus:</strong> `SESSION_SECRET` on vaikeväärtus. Sea `.env` failis tugev saladus ja taaskäivita rakendus.</div><% } %>
+<% } else { %>
+<div class="wrap">
+<% } %>
